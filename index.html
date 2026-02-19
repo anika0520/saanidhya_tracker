@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oikawa's Overdraft 🏐 — AI Edition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-bs-theme="dark">
+
+    <!-- Intro Video Overlay -->
+    <div id="intro-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-black" style="z-index:9999;opacity:1;transition:opacity 1.5s">
+      <video id="intro-video" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover">
+        <source src="intro-video.mp4" type="video/mp4" />
+        Your browser does not support video.
+      </video>
+      <button id="skip-intro" class="btn btn-outline-light position-absolute bottom-0 end-0 m-4">Skip</button>
+    </div>
+
+    <div class="bg-overlay"></div>
+
+    <!-- HEADER -->
+    <header class="hero text-center py-5">
+      <div class="container">
+        <img src="https://wallpapers.com/images/hd/orange-karasuno-boys-haikyuu-desktop-deprn6fntp7mqz11.jpg" alt="Karasuno" class="hero-img mb-3" />
+        <h1 class="display-3 fw-bold text-orange">Oikawa's Overdraft</h1>
+        <p class="lead text-light opacity-75">AI-Powered Finance Intelligence — Surviving Australia, One Spike at a Time</p>
+        <div class="quote-box mt-4 p-3 rounded shadow">
+          <p id="haikyuu-quote" class="fst-italic mb-0"></p>
+        </div>
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-3 flex-wrap">
+          <button id="theme-toggle" class="btn btn-outline-orange"><i class="fas fa-moon"></i> Toggle Theme</button>
+          <select id="currency-select" class="form-select w-auto glass-input">
+            <option value="AUD">🇦🇺 AUD</option>
+            <option value="USD">🇺🇸 USD</option>
+            <option value="INR">🇮🇳 INR</option>
+            <option value="GBP">🇬🇧 GBP</option>
+            <option value="EUR">🇪🇺 EUR</option>
+          </select>
+          <select id="input-currency-select" class="form-select w-auto glass-input" title="Currency you enter amounts in">
+            <option value="AUD">Input in AUD</option>
+            <option value="INR">Input in INR</option>
+            <option value="USD">Input in USD</option>
+          </select>
+          <span id="live-rate-badge" class="badge bg-orange text-dark fs-6"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAV TABS -->
+    <div class="container mt-3">
+      <ul class="nav nav-tabs nav-tabs-custom justify-content-center" id="mainNav">
+        <li class="nav-item"><a class="nav-link active" data-tab="dashboard" href="#"><i class="fas fa-chart-pie me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="analytics" href="#"><i class="fas fa-chart-line me-1"></i>Analytics</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="ai-chat" href="#"><i class="fas fa-robot me-1"></i>AI Assistant</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="split" href="#"><i class="fas fa-users me-1"></i>Split & Settle</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="health" href="#"><i class="fas fa-heartbeat me-1"></i>Health Score</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="abroad" href="#"><i class="fas fa-globe me-1"></i>Living Abroad</a></li>
+      </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container py-4">
+
+      <!-- ===== DASHBOARD TAB ===== -->
+      <div id="tab-dashboard" class="tab-content-panel">
+
+        <!-- Budget Setup -->
+        <div class="card glass-card mb-4">
+          <div class="card-body">
+            <div class="row align-items-end g-3">
+              <div class="col-md-4">
+                <label class="form-label text-orange fw-bold">Monthly Budget</label>
+                <div class="input-group">
+                  <input type="number" id="monthly-budget" class="form-control glass-input" placeholder="Set monthly budget" />
+                  <button id="set-budget" class="btn btn-orange">Set</button>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div id="budget-status" class="mt-2"></div>
+                <div class="progress mt-2" style="height:10px;border-radius:8px;">
+                  <div id="budget-progress" class="progress-bar" style="width:0%;background:var(--orange);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <input type="text" id="search-input" class="form-control glass-input" placeholder="🔍 Search expenses..." />
+          </div>
+          <div class="col-md-3">
+            <select id="category-filter" class="form-select glass-input">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select id="time-view" class="form-select glass-input">
+              <option value="all">All Time</option>
+              <option value="day">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select id="payment-filter" class="form-select glass-input">
+              <option value="">All Payments</option>
+              <option>Cash</option><option>Card</option><option>UPI</option><option>Bank Transfer</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-orange w-100" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+              <i class="fas fa-plus me-2"></i>Add Expense
+            </button>
+          </div>
+        </div>
+
+        <!-- Stat Cards Row -->
+        <div class="row g-4 mb-4">
+          <div class="col-md-3">
+            <div class="card glass-card stat-card text-center shadow-lg">
+              <div class="card-body">
+                <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                <p class="text-muted small mb-1">Total Spent</p>
+                <h3 id="total-expense" class="fw-bold text-orange">$0.00</h3>
+                <small class="text-muted">in <span id="curr-symbol">AUD</span></small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card glass-card stat-card text-center shadow-lg">
+              <div class="card-body">
+                <div class="stat-icon text-warning"><i class="fas fa-calendar-month"></i></div>
+                <p class="text-muted small mb-1">This Month</p>
+                <h3 id="monthly-total" class="fw-bold text-warning">$0.00</h3>
+                <small id="monthly-change" class="text-muted">vs last month</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card glass-card stat-card text-center shadow-lg">
+              <div class="card-body">
+                <div class="stat-icon text-success"><i class="fas fa-fire"></i></div>
+                <p class="text-muted small mb-1">Burn Rate/Day</p>
+                <h3 id="burn-rate" class="fw-bold text-success">$0.00</h3>
+                <small class="text-muted">daily average</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card glass-card stat-card text-center shadow-lg">
+              <div class="card-body">
+                <div class="stat-icon" style="color:#9b59b6"><i class="fas fa-brain"></i></div>
+                <p class="text-muted small mb-1">AI Prediction</p>
+                <h3 id="prediction-badge" class="fw-bold" style="color:#9b59b6">—</h3>
+                <small class="text-muted">next month est.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts + List Row -->
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card glass-card shadow-lg h-100">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0 text-orange fw-bold">Spending Breakdown</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="expense-chart" height="250"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card glass-card shadow-lg h-100">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0 text-orange fw-bold">Monthly Trend</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="trend-chart" height="250"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="card glass-card shadow-lg h-100">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0 text-orange fw-bold">Smart Insights</h5>
+              </div>
+              <div class="card-body">
+                <div id="insights" class="small"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense List -->
+        <div class="card glass-card shadow-lg mt-4">
+          <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-orange fw-bold">All Expenses</h5>
+            <button id="export-csv" class="btn btn-sm btn-outline-orange"><i class="fas fa-download me-1"></i>Export CSV</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" id="expense-table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Description</th><th>Category</th><th>Tags</th>
+                  <th>Amount</th><th>Input Currency</th><th>Payment</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expense-list"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Moochi -->
+        <div class="text-center mt-5 py-4">
+          <img src="https://cdn11.bigcommerce.com/s-89ffd/images/stencil/728x728/products/172896/743271/sk-japan-sk-japan-mochi-mochi-mascot-vol.5-haikyuu-9pcs-box__19654.1745023218.jpg?c=2" alt="Moochi" class="img-fluid rounded shadow" style="max-height:180px;opacity:0.95" />
+          <p class="funny-quote small mt-2">(Save cash – Moochi needs snacks! 🏐)</p>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS TAB ===== -->
+      <div id="tab-analytics" class="tab-content-panel d-none">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Spending Heatmap (by Day of Week)</h5>
+              </div>
+              <div class="card-body"><canvas id="heatmap-chart" height="200"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Payment Methods</h5>
+              </div>
+              <div class="card-body"><canvas id="payment-chart" height="200"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Category Budgets vs Actuals</h5>
+              </div>
+              <div class="card-body">
+                <div id="cat-budget-list"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Yearly Forecast (12-month)</h5>
+              </div>
+              <div class="card-body"><canvas id="forecast-chart" height="200"></canvas></div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Recurring Expense Tracker</h5>
+              </div>
+              <div class="card-body">
+                <div id="recurring-list" class="row g-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AI ASSISTANT TAB ===== -->
+      <div id="tab-ai-chat" class="tab-content-panel d-none">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card glass-card shadow-lg" style="height:70vh;display:flex;flex-direction:column;">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold"><i class="fas fa-robot me-2"></i>AI Financial Assistant (Gemini-Powered)</h5>
+              </div>
+              <div id="chat-messages" class="flex-grow-1 p-3" style="overflow-y:auto;"></div>
+              <div class="card-footer bg-transparent border-0 p-3">
+                <div class="input-group">
+                  <input type="text" id="chat-input" class="form-control glass-input" placeholder="Ask: 'Where am I spending most?' or 'How to save ₹5000/month?'" />
+                  <button id="chat-send" class="btn btn-orange"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                  <button class="btn btn-sm btn-outline-orange quick-q" data-q="What are my top 3 spending categories?">Top categories</button>
+                  <button class="btn btn-sm btn-outline-orange quick-q" data-q="How can I reduce my expenses this month?">Reduce expenses</button>
+                  <button class="btn btn-sm btn-outline-orange quick-q" data-q="Predict my next month spending and give a saving plan">Saving plan</button>
+                  <button class="btn btn-sm btn-outline-orange quick-q" data-q="What unnecessary expenses should I cut?">Cut expenses</button>
+                  <button class="btn btn-sm btn-outline-orange quick-q" data-q="Explain my spending trends in simple language">Spending trends</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card glass-card shadow-lg mb-4">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Gemini API Key</h5>
+              </div>
+              <div class="card-body">
+                <input type="password" id="gemini-api-key" class="form-control glass-input mb-2" placeholder="Paste your Gemini API key here" />
+                <button id="save-api-key" class="btn btn-orange btn-sm w-100">Save Key</button>
+                <small class="text-muted d-block mt-2">Your key is stored locally only. Get one free at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-orange">aistudio.google.com</a></small>
+              </div>
+            </div>
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Auto-Categorize</h5>
+              </div>
+              <div class="card-body">
+                <p class="small text-muted">Let Gemini auto-categorize your expenses when you add them.</p>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="auto-categorize-toggle" />
+                  <label class="form-check-label text-light" for="auto-categorize-toggle">Enable AI Auto-Categorization</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SPLIT & SETTLE TAB ===== -->
+      <div id="tab-split" class="tab-content-panel d-none">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Add Split Expense</h5>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label text-light">Description</label>
+                  <input type="text" id="split-description" class="form-control glass-input" placeholder="e.g. Groceries" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Total Amount</label>
+                  <input type="number" id="split-amount" class="form-control glass-input" placeholder="Total cost" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Paid By</label>
+                  <input type="text" id="split-paidby" class="form-control glass-input" placeholder="Who paid?" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Split With (comma separated)</label>
+                  <input type="text" id="split-members" class="form-control glass-input" placeholder="e.g. Rohan, Priya, Saanidhya" />
+                </div>
+                <button id="add-split-btn" class="btn btn-orange w-100">Add Split</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card glass-card shadow-lg mb-4">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Split Expenses</h5>
+              </div>
+              <div class="card-body">
+                <div id="split-list"></div>
+              </div>
+            </div>
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Settlement Summary</h5>
+              </div>
+              <div class="card-body" id="settlement-summary"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== FINANCIAL HEALTH TAB ===== -->
+      <div id="tab-health" class="tab-content-panel d-none">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card glass-card shadow-lg text-center">
+              <div class="card-body py-5">
+                <h5 class="text-orange fw-bold mb-4">Financial Health Score</h5>
+                <div class="score-circle" id="health-score-circle">
+                  <span id="health-score-num">—</span>
+                  <small>/100</small>
+                </div>
+                <div id="health-grade" class="mt-3 fs-4 fw-bold"></div>
+                <div id="health-label" class="text-muted small"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card glass-card shadow-lg mb-4">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Score Breakdown</h5>
+              </div>
+              <div class="card-body" id="health-breakdown"></div>
+            </div>
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Recommendations</h5>
+              </div>
+              <div class="card-body" id="health-recommendations"></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Income & Savings Setup</h5>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label text-light">Monthly Income (<span class="currency-label">AUD</span>)</label>
+                  <input type="number" id="monthly-income" class="form-control glass-input" placeholder="Your monthly income" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Current Savings (<span class="currency-label">AUD</span>)</label>
+                  <input type="number" id="current-savings" class="form-control glass-input" placeholder="Total savings so far" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Debt Amount (<span class="currency-label">AUD</span>)</label>
+                  <input type="number" id="debt-amount" class="form-control glass-input" placeholder="Total debts (0 if none)" />
+                </div>
+                <button id="calc-health" class="btn btn-orange w-100">Calculate Health Score</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Emergency Fund & Risk</h5>
+              </div>
+              <div class="card-body" id="emergency-fund-panel">
+                <p class="text-muted small">Enter income and savings to calculate emergency fund status.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LIVING ABROAD TAB ===== -->
+      <div id="tab-abroad" class="tab-content-panel d-none">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">🇦🇺 Cost of Living Tracker</h5>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label text-light">Category</label>
+                  <select id="col-category" class="form-select glass-input">
+                    <option>Rent</option><option>Groceries</option><option>Transport</option>
+                    <option>Utilities</option><option>Internet</option><option>Phone</option>
+                    <option>Health Insurance</option><option>Visa Fees</option>
+                    <option>University Fees</option><option>Entertainment</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Amount (AUD)</label>
+                  <input type="number" id="col-amount" class="form-control glass-input" placeholder="e.g. 900" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-light">Frequency</label>
+                  <select id="col-freq" class="form-select glass-input">
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="once">One-time</option>
+                  </select>
+                </div>
+                <button id="add-col-btn" class="btn btn-orange w-100">Track This Cost</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card glass-card shadow-lg mb-4">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Currency Converter (Live Rates)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-2 align-items-center">
+                  <div class="col-4">
+                    <input type="number" id="conv-amount" class="form-control glass-input" placeholder="Amount" />
+                  </div>
+                  <div class="col-3">
+                    <select id="conv-from" class="form-select glass-input">
+                      <option value="AUD">AUD</option><option value="INR">INR</option>
+                      <option value="USD">USD</option><option value="GBP">GBP</option>
+                    </select>
+                  </div>
+                  <div class="col-1 text-center text-orange fw-bold">→</div>
+                  <div class="col-3">
+                    <select id="conv-to" class="form-select glass-input">
+                      <option value="INR">INR</option><option value="AUD">AUD</option>
+                      <option value="USD">USD</option><option value="GBP">GBP</option>
+                    </select>
+                  </div>
+                  <div class="col-1">
+                    <button id="conv-btn" class="btn btn-orange btn-sm"><i class="fas fa-exchange-alt"></i></button>
+                  </div>
+                </div>
+                <div id="conv-result" class="mt-3 text-center fs-5 fw-bold text-orange"></div>
+                <div id="conv-rate-info" class="text-center text-muted small mt-1"></div>
+              </div>
+            </div>
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0">
+                <h5 class="text-orange fw-bold">Visa & Immigration Expenses</h5>
+              </div>
+              <div class="card-body">
+                <div id="visa-summary"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card glass-card shadow-lg">
+              <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <h5 class="text-orange fw-bold">Monthly Cost of Living Breakdown</h5>
+                <span id="col-total" class="badge bg-orange text-dark fs-6">AUD $0 / month</span>
+              </div>
+              <div class="card-body">
+                <div id="col-list" class="row g-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ADD EXPENSE MODAL -->
+    <div class="modal fade" id="addExpenseModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-modal">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-orange fw-bold"><i class="fas fa-plus-circle me-2"></i>New Expense</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="expense-form">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label text-light">Description</label>
+                  <input type="text" class="form-control glass-input" id="description" required placeholder="e.g. Overpriced flat white" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Amount</label>
+                  <input type="number" step="0.01" class="form-control glass-input" id="amount" required placeholder="12.50" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Entry Currency</label>
+                  <select class="form-select glass-input" id="expense-input-currency">
+                    <option value="AUD">AUD</option>
+                    <option value="INR">INR</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Date</label>
+                  <input type="date" class="form-control glass-input" id="date" required />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Category</label>
+                  <select class="form-select glass-input" id="category"></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">New Category</label>
+                  <div class="input-group">
+                    <input type="text" id="new-category" class="form-control glass-input" placeholder="Custom..." />
+                    <button type="button" id="add-category-btn" class="btn btn-outline-orange btn-sm">+</button>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Payment Method</label>
+                  <select class="form-select glass-input" id="payment-method">
+                    <option>Cash</option><option>Card</option><option>UPI</option>
+                    <option>Bank Transfer</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-light">Tags (comma separated)</label>
+                  <input type="text" class="form-control glass-input" id="expense-tags" placeholder="e.g. food, coffee, weekly" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label text-light">Notes</label>
+                  <input type="text" class="form-control glass-input" id="expense-notes" placeholder="Optional notes" />
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="recurring" />
+                    <label class="form-check-label text-light" for="recurring">Recurring Monthly</label>
+                  </div>
+                </div>
+              </div>
+              <div id="ai-category-suggestion" class="mt-2 text-muted small"></div>
+              <button type="submit" class="btn btn-orange w-100 py-3 fw-bold mt-3">
+                <i class="fas fa-save me-2"></i>Save Expense
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="bg-dark text-center text-white py-4 mt-5 border-top border-orange">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-6 text-center text-lg-start mb-3 mb-lg-0">
+            <p class="mb-0 small">Made with 🏐 by ANIKA for Saanidhya's "adventure" (aka voluntary bankruptcy)</p>
+          </div>
+          <div class="col-lg-6 text-center text-lg-end">
+            <a href="https://www.linkedin.com/in/anika-gangwar-3a10772b1/" target="_blank" class="me-4 text-white fs-4"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/anika0520" target="_blank" class="text-white fs-4"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="text-center mt-3 small opacity-75">© 2026 ANIKA – Keep spiking those expenses and soon you'll be the little giant… of brokeness!</div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
+    <script src="js/currency.js"></script>
+    <script src="js/gemini.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/health.js"></script>
+    <script src="js/split.js"></script>
+    <script src="js/abroad.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
